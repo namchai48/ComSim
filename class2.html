@@ -188,15 +188,19 @@
   <!-- Check-in -->
   <div class="checkin">
     <h3 class="th-block">✅ เช็คชื่อเข้าเรียน — ครั้งที่ 2</h3>
-    <p style="margin:2px 0 0;color:var(--muted);font-size:.9rem"><span class="th-block">กรอกอีเมลและเลือกชื่อของคุณ แล้วกดส่ง — ข้อมูลจะถูกส่งเข้า Google Form ของอาจารย์ทันที</span></p>
+    <p style="margin:2px 0 0;color:var(--muted);font-size:.9rem"><span class="th-block">กรอกอีเมล รหัสนิสิต และชื่อของคุณ แล้วกดส่ง — ข้อมูลจะถูกส่งเข้า Google Form ของอาจารย์ทันที</span></p>
     <div class="ci-row">
       <div class="ci-field">
         <label class="th-block">อีเมล *</label>
         <input type="email" id="ci_email" placeholder="you@go.buu.ac.th" autocomplete="email">
       </div>
       <div class="ci-field">
-        <label class="th-block">เลือกชื่อ–รหัสนิสิต *</label>
-        <select id="ci_student"><option value="">— เลือก —</option></select>
+        <label class="th-block">รหัสนิสิต (8 หลัก) *</label>
+        <input type="text" id="ci_sid" inputmode="numeric" maxlength="8" placeholder="รหัส 8 หลัก" autocomplete="off">
+      </div>
+      <div class="ci-field">
+        <label class="th-block">ชื่อ–นามสกุล (ไม่ใส่คำนำหน้า) *</label>
+        <input type="text" id="ci_sname" placeholder="ชื่อ นามสกุล" autocomplete="name">
       </div>
     </div>
     <button class="ci-submit" id="ci_btn" onclick="submitCheckin()"><span class="th-block">📩 ส่งเช็คชื่อ</span></button>
@@ -1234,14 +1238,14 @@ var quizData=[
       var en=document.body.classList.contains('en');
       band.textContent=(en?'Score: ':'คะแนน: ')+correct+' / '+quizData.length+(correct===quizData.length?' 🎉':'');
       var wrap=document.getElementById('qzSubmitWrap'); if(wrap) wrap.style.display='block';
-      var sName=(document.getElementById('ci_student')||{}).value||'';
+      var sName=getStudent();
       if(sName){
         submitQuizScore(true);
       }else{
         var qm=document.getElementById('qz_msg');
         if(qm){
           qm.className='qz-msg err';
-          qm.textContent = en?'ℹ️ Please check-in first (select your name at the start of class), then press the button below to submit your score.':'ℹ️ ยังไม่ได้เช็คชื่อ — กรุณาเลือกชื่อของคุณที่ส่วน "เช็คชื่อเข้าเรียน" (ก่อนเริ่มหัวข้อ 1) แล้วกดปุ่มด้านล่างเพื่อส่งคะแนน';
+          qm.textContent = en?'ℹ️ Please check-in first (enter your ID and name at the start of class), then press the button below to submit your score.':'ℹ️ ยังไม่ได้เช็คชื่อ — กรุณากรอกรหัสและชื่อของคุณที่ส่วน "เช็คชื่อเข้าเรียน" (ก่อนเริ่มหัวข้อ 1) แล้วกดปุ่มด้านล่างเพื่อส่งคะแนน';
         }
       }
     }
@@ -1249,16 +1253,14 @@ var quizData=[
 })();
 
 /* ============ CHECK-IN + QUIZ SCORE → GOOGLE FORM ============ */
-var ROSTER=["67090002 นายอภิวิชญ์ เฉลิมวงศ์", "67090003 นายนำแสง แก้วบางพูด", "67090004 นายภาณุวิทย์ วัณโณภาศ", "67090005 นางสาววิภาดา แสงศิลา", "67090006 นางสาวอัจฉริยา แพงไทย", "67090007 นางสาวฉันท์สินี ปาวารี", "67090008 นางสาวฐิติมา ไร่วิวัฒน์", "67090009 นางสาวกรกนก สร่างทุกข์", "67090010 นางสาวสุนันทา พรมพานิช", "67090012 นางสาวศศิพร สิมพา", "67090014 นางสาวอาทิตติยา เพ็ชรวิลัย", "67090063 นายเกรียงไกร ศักดาเพชรศิริ", "67090064 นางสาวเกษญาดา คนธรรมศาสตร์", "67090065 นางสาวชนากานต์ ยงยืน", "67090066 นางสาวชนิตา ฮั่นกูล", "67090067 นางสาวชนิษฐา นิลวดี", "67090068 นายชลาธิป อ้นถาวร", "67090069 นางสาวโชติรส แสวงผล", "67090070 นางสาวณัฏฐณิชา บุญสวนสุขฤดี", "67090071 นางสาวณัฐกานต์ กมลเนตร์", "67090072 นางสาวณัฐกานต์ สิงเหาะ", "67090073 นางสาวณัฐญาดา นิยมทอง", "67090074 นางสาวณัฐธยาน์ วงศ์คำ", "67090075 นายธนกฤต มหกิจขจร", "67090076 นางสาวธนภรณ์ แซ่เตียว", "67090077 นางสาวธวัลฤทัย ขำเชย", "67090078 นางสาวธัญชนก วึบชัยภูมิ", "67090079 นายธีรภัทร เหล่าทวีสุข", "67090080 นางสาวนงนภัส กระดุมเงิน", "67090081 นางสาวนะฮ์ดา มหาประทุม", "67090082 นายปฏิพล เจโคกกรวด", "67090083 นางสาวพรนภัส ศิริชัยวัฒนา", "67090084 นางสาวพรปวีณ์ น้อมสมทรัพย์", "67090085 นางสาวพรรณมัย แก้วกุ่ม", "67090086 นางสาวพลอยจันทร์ เรืองจรูญวัฒนา", "67090087 นางสาวเพ็ญนภา ทองยา", "67090088 นางสาวภาคินี สระศิริ", "67090089 นายภาณุวัฒน์ เทียนชัย", "67090090 นางสาวเยาวเรศ จันทฤทธิ์", "67090091 นางสาวรัชตา ชลวิริยะกุล", "67090092 นายศรณ์พงศ์ ปิ่นอนงค์", "67090093 นางสาวศิริลักษณ์ ปานสอน", "67090094 นายศิวัช สุทธิแพทย์", "67090095 นายสินมหัต กลีบมาลี", "67090096 นางสาวสุนิตา แซ่เติ๋น", "67090097 นางสาวสุพิชญา ใจเพียร", "67090098 นางสาวสุภัทชพร สามเตี้ย", "67090230 นายกฤษนัย เติมสุข", "67090232 นายกูฟิตรี เงาะมะเจะ", "67090233 นางสาวจริยา โกมลศรี", "67090234 นายเจษฎา ทองดอนสา", "67090235 นายชุติภาส ทวีคูณ", "67090236 นางสาวณัฐกฤตา โนราช", "67090237 นางสาวณัฐธยาน์ บุญมี", "67090238 นางสาวณัฐธิดา ทรงศิริ", "67090239 นางสาวทอขวัญ เกื้อน้อย", "67090240 นายธนบดี ตรัยวรัญญู", "67090241 นายธนาวิชส์ กาอ่วน", "67090242 นางสาวธัญญรัตน์ แตงชัยภูมิ", "67090243 นายบวรรักษ์ ยอดประทุม", "67090244 นางสาวปนัสยา เพาะนิยม", "67090245 นางสาวปรางค์วลี สีดำ", "67090246 นายปวเรศ แคล่วคล่อง", "67090247 นางสาวพรลภัส เกิดศักดิ์สิทธิ์", "67090248 นายพลช อุบล", "67090249 นางสาวพัชรินทร์ นันธิ", "67090250 นางสาวเพ็ญพิชา แสงประสิทธิ์", "67090251 นางสาวแพรวา นามไพร", "67090252 นางสาวภัทรธิดา จันทชิต", "67090253 นายภูมิพัฒน์ จันทร์วิไชย", "67090254 นางสาวมนณกร อภิธารภูวดล", "67090255 นางสาวรดามณี ประศรีพัฒน์", "67090256 นางสาววรรณพร จินดาธนาคม", "67090257 นางสาววรัชยา บุษบา", "67090258 นางสาววรินทร ดาปาน", "67090259 นายศุภสัณฑ์ ขันสันเทียะ", "67090260 นายสมยศ การเจริญ", "67090261 นางสาวสุรัสวดี ฤทธิ์ชัยภูมิ", "67090262 นางสาวอนุดา เตียวทองธนา"];
-(function(){
-  var sel=document.getElementById('ci_student'); if(!sel)return;
-  ROSTER.forEach(function(name){
-    var o=document.createElement('option'); o.value=name; o.textContent=name; sel.appendChild(o);
-  });
-})();
+function getStudent(){
+  var id=((document.getElementById('ci_sid')||{}).value||'').trim();
+  var name=((document.getElementById('ci_sname')||{}).value||'').trim().replace(/\s+/g,' ');
+  return (/^[0-9]{8}$/.test(id)&&name)?id+' '+name:'';
+}
 function submitCheckin(){
   var email=(document.getElementById('ci_email').value||'').trim();
-  var student=document.getElementById('ci_student').value;
+  var student=getStudent();
   var msg=document.getElementById('ci_msg');
   var en=document.body.classList.contains('en');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
@@ -1268,7 +1270,7 @@ function submitCheckin(){
   }
   if(!student){
     msg.className='ci-msg err';
-    msg.textContent=en?'⚠️ Please select your name.':'⚠️ กรุณาเลือกชื่อ–รหัสนิสิตของคุณ';
+    msg.textContent=en?'⚠️ Please enter your 8-digit student ID and full name.':'⚠️ กรุณากรอกรหัสนิสิต 8 หลัก และชื่อ–นามสกุล';
     return;
   }
   document.getElementById('ci_f_email').value=email;
@@ -1291,12 +1293,12 @@ function submitCheckin(){
 })();
 var quizScore=0;
 function submitQuizScore(auto){
-  var student=(document.getElementById('ci_student')||{}).value||'';
+  var student=getStudent();
   var msg=document.getElementById('qz_msg');
   var en=document.body.classList.contains('en');
   if(!student){
     msg.className='qz-msg err';
-    msg.textContent=en?'⚠️ Please select your name in the Check-in section (start of class) before submitting.':'⚠️ กรุณาเลือกชื่อของคุณในส่วน "เช็คชื่อเข้าเรียน" (ก่อนเริ่มหัวข้อ 1) ก่อนส่งคะแนน';
+    msg.textContent=en?'⚠️ Please enter your ID and name in the Check-in section (start of class) before submitting.':'⚠️ กรุณากรอกรหัสและชื่อของคุณในส่วน "เช็คชื่อเข้าเรียน" (ก่อนเริ่มหัวข้อ 1) ก่อนส่งคะแนน';
     return;
   }
   document.getElementById('qz_f_student').value=student;
